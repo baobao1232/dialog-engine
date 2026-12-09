@@ -152,6 +152,11 @@ public final class Engine implements DialogEngineAPI {
     /** Reads config.yml and every dialog. Returns the problems found. */
     public List<String> load() {
         plugin.reloadConfig();
+        // When this source is embedded inside GameLifeHud, GameLifeHud owns delivery
+        // of ONE merged resource pack. Never upload/serve a second DialogEngine pack.
+        if (plugin.getName().equalsIgnoreCase("GamelifeHUD")) {
+            plugin.getConfig().set("pack.send", false);
+        }
         var cfg = plugin.getConfig();
         clickLifetime = Duration.ofMinutes(Math.max(1, cfg.getLong("click-lifetime-minutes", 30)));
         validationFormat = cfg.getString("validation-format", "<red>{error}");
