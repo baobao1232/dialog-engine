@@ -568,6 +568,16 @@ public final class DrawnPack {
         return zip != null;
     }
 
+    /**
+     * The already-built drawn UI resource pack, for an embedding plugin to
+     * merge into its own server-delivered pack. Null when there are no drawings.
+     * Never send or host this independently in embedded mode.
+     */
+    public byte[] packBytes() {
+        byte[] ready = zip;
+        return ready == null ? null : ready.clone();
+    }
+
     /** Writes the zip to {@code drawn-pack.zip}, for a server that merges it into its own pack. */
     public File export() throws IOException {
         File out = new File(engine.plugin().getDataFolder(), "drawn-pack.zip");
