@@ -366,7 +366,7 @@ public final class Engine implements DialogEngineAPI {
             case "DECLINED" -> {
                 drawnPack.refused(player);
                 if (waitingForPack.remove(player.getUniqueId()) != null) {
-                    tell(player, message("pack-declined", "<red>This menu is drawn with a resource pack, and you declined it."));
+                    tell(player, message("pack-declined", "<red>Giao diện cần resource pack nhưng bạn đã từ chối."));
                 }
             }
             default -> {
@@ -376,7 +376,7 @@ public final class Engine implements DialogEngineAPI {
                 raising.remove(player.getUniqueId());
                 drawnPack.refused(player);
                 if (waitingForPack.remove(player.getUniqueId()) != null) {
-                    tell(player, message("pack-failed", "<red>This menu's resource pack could not be loaded."));
+                    tell(player, message("pack-failed", "<red>Không thể tải resource pack của giao diện."));
                     if (player.hasPermission("dialogengine.pack.notify")) {
                         tell(player, "<gray>Players download it from <white>" + Text.MM.escapeTags(drawnPack.url())
                                 + "</white>. If that is not this server's address, set <white>pack.public-host</white> in Dialog Engine's config.yml.");
@@ -721,7 +721,7 @@ public final class Engine implements DialogEngineAPI {
             return true;
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.WARNING, "Could not show " + def.id() + " to " + player.getName() + ": " + e.getMessage(), e);
-            Platform.send(player, Text.MM.deserialize(message("broken", "<red>That dialog could not be shown. The console says why.")));
+            Platform.send(player, Text.MM.deserialize(message("broken", "<red>Không thể hiển thị Dialog. Xem console để biết nguyên nhân.")));
             return false;
         }
     }
@@ -744,7 +744,7 @@ public final class Engine implements DialogEngineAPI {
         });
         if (raise) raising.add(player.getUniqueId());
         if (drawnPack.send(player)) {
-            tell(player, message("pack-loading", "<gray>Loading this menu's resource pack..."));
+            tell(player, message("pack-loading", "<gray>Đang tải resource pack của giao diện..."));
             return true;
         }
         raising.remove(player.getUniqueId());
@@ -772,11 +772,11 @@ public final class Engine implements DialogEngineAPI {
         DialogDef def = dialogs.get(id);
         if (def == null && drawn.has(id)) def = drawn.get(id).map(DrawnDialogs.Drawn::def).orElse(null);
         if (def == null) {
-            Platform.send(player, Text.MM.deserialize(message("unknown-dialog", "<red>There is no dialog called {id}.").replace("{id}", Text.MM.escapeTags(id))));
+            Platform.send(player, Text.MM.deserialize(message("unknown-dialog", "<red>Không tìm thấy Dialog {id}.").replace("{id}", Text.MM.escapeTags(id))));
             return false;
         }
         if (def.permission() != null && !player.hasPermission(def.permission())) {
-            Platform.send(player, Text.MM.deserialize(message("no-permission", "<red>You can't open that.")));
+            Platform.send(player, Text.MM.deserialize(message("no-permission", "<red>Bạn không có quyền mở giao diện này.")));
             return false;
         }
         Session s = previous == null
@@ -823,7 +823,7 @@ public final class Engine implements DialogEngineAPI {
         Scope drawnScope = new Scope(this, player, def.id(), session.values, session.untrusted, null, null);
         if (alias != null && !row.isEmpty()) drawnScope = drawnScope.withRow(alias, row);
         if ((button.permission() != null && !player.hasPermission(button.permission())) || !Conditions.test(button.condition(), drawnScope)) {
-            Platform.send(player, Text.MM.deserialize(message("no-permission", "<red>You can't do that.")));
+            Platform.send(player, Text.MM.deserialize(message("no-permission", "<red>Bạn không có quyền thực hiện thao tác này.")));
             answer(player, sentAs, DialogCloseEvent.Reason.BUTTON, button.id());
             return;
         }
@@ -911,16 +911,16 @@ public final class Engine implements DialogEngineAPI {
         if (label.isBlank()) label = in.key();
         String custom = in.error();
         if (in.required() && v.isBlank()) {
-            return custom != null ? custom : message("required", "{label} can't be empty.").replace("{label}", label);
+            return custom != null ? custom : message("required", "{label} không được để trống.").replace("{label}", label);
         }
         if (!v.isBlank() && in.minLength() > 0 && v.length() < in.minLength()) {
-            return custom != null ? custom : message("too-short", "{label} needs at least {min} characters.")
+            return custom != null ? custom : message("too-short", "{label} cần ít nhất {min} ký tự.")
                     .replace("{label}", label).replace("{min}", String.valueOf(in.minLength()));
         }
         if (!v.isBlank() && in.pattern() != null) {
             try {
                 if (!Pattern.compile(in.pattern()).matcher(v).matches()) {
-                    return custom != null ? custom : message("invalid", "{label} isn't valid.").replace("{label}", label);
+                    return custom != null ? custom : message("invalid", "{label} không hợp lệ.").replace("{label}", label);
                 }
             } catch (PatternSyntaxException e) {
                 warnOnce(def.id() + " input " + in.key() + " has a bad pattern: " + e.getDescription());
