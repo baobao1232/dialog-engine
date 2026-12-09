@@ -4,21 +4,21 @@
 # button opens this, and each name opens the panel again about them.
 punish_pick:
   permission: dialogengine.samples
-  title: "Who is this about?"
+  title: "Chọn người chơi"
   columns: 2
   body:
-    - "<gray>Page {page} of {pages}"
+    - "<gray>Trang {page}/{pages}"
   buttons:
     - for-each: online_players
       per-page: 8
       label: "{row.name}"
       actions:
         - "[open] samples:punish target={row.name}"
-    - label: "<gray>← Previous"
+    - label: "<gray>← Trước"
       if: "{has_prev}"
       actions: ["[page] prev"]
-    - label: "<gray>Next →"
+    - label: "<gray>Tiếp →"
       if: "{has_next}"
       actions: ["[page] next"]
   exit:
-    label: "Cancel"
+    label: "Hủy"
