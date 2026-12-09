@@ -59,7 +59,7 @@ public final class AdminCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         if (SUBCOMMANDS.contains(sub) && !sender.hasPermission(permissionFor(sub))) {
-            say(sender, "<red>You need " + permissionFor(sub) + " for that.");
+            say(sender, "<red>Bạn cần quyền " + permissionFor(sub) + " để thực hiện.");
             return true;
         }
         if (GLOBAL.contains(sub) && !Tasks.global()) {
@@ -73,15 +73,15 @@ public final class AdminCommand implements TabExecutor {
                 engine.drawn.notifyNext(sender);
                 engine.reload();
                 List<String> problems = engine.problems();
-                say(sender, "Loaded <white>" + engine.ids().size() + "</white> dialogs"
-                        + (problems.isEmpty() ? "." : ", with <yellow>" + problems.size() + "</yellow> problems:"));
+                say(sender, "Đã tải <white>" + engine.ids().size() + "</white> Dialog"
+                        + (problems.isEmpty() ? "." : ", có <yellow>" + problems.size() + "</yellow> lỗi:"));
                 for (String p : problems) Platform.send(sender, Text.MM.deserialize("<yellow> - </yellow><gray>" + Text.MM.escapeTags(p)));
                 int stale = engine.drawn.staleCount();
-                if (stale > 0) say(sender, "Redrawing <white>" + stale + "</white> drawn dialog" + (stale == 1 ? "" : "s") + " edited by hand...");
+                if (stale > 0) say(sender, "Đang vẽ lại <white>" + stale + "</white> giao diện" + (stale == 1 ? "" : "s") + " đã chỉnh sửa...");
             }
             case "edit" -> {
                 if (args.length < 2) {
-                    say(sender, "/de edit <namespace:id> <dark_gray>·</dark_gray> opens it in the dialog editor in your browser; a name that is not there yet is made.");
+                    say(sender, "/de edit <namespace:id> <dark_gray>·</dark_gray> mở trình chỉnh sửa trên trình duyệt; tự tạo nếu chưa tồn tại.");
                     return true;
                 }
                 String id = args[1].toLowerCase(Locale.ROOT);
@@ -90,7 +90,7 @@ public final class AdminCommand implements TabExecutor {
             }
             case "pack" -> {
                 if (!engine.drawnPack.present()) {
-                    say(sender, "There is no drawn dialog yet, so no pack. <white>/de edit server:shop</white> draws one.");
+                    say(sender, "Chưa có giao diện đồ họa nên chưa có resource pack. <white>/de edit server:shop</white> để tạo giao diện.");
                     return true;
                 }
                 try {
@@ -98,7 +98,7 @@ public final class AdminCommand implements TabExecutor {
                     say(sender, "Wrote the drawn dialog pack to <white>plugins/DialogEngine/" + out.getName()
                             + "</white>. Players download it from <white>" + Text.MM.escapeTags(engine.drawnPack.url()) + "</white>.");
                 } catch (java.io.IOException e) {
-                    say(sender, "<red>Could not write it: " + Text.MM.escapeTags(String.valueOf(e.getMessage())));
+                    say(sender, "<red>Không thể ghi file: " + Text.MM.escapeTags(String.valueOf(e.getMessage())));
                 }
             }
             case "list" -> {
@@ -110,9 +110,9 @@ public final class AdminCommand implements TabExecutor {
                 for (String id : engine.drawn.ids()) {
                     String cmd = engine.drawn.get(id).map(DrawnDialogs.Drawn::command).orElse(null);
                     byNamespace.computeIfAbsent(id.substring(0, id.indexOf(':')), k -> new ArrayList<>()).add(id.substring(id.indexOf(':') + 1)
-                            + " <#3670f8>(drawn)</#3670f8>" + (cmd != null ? " <dark_gray>(/" + cmd + ")</dark_gray>" : ""));
+                            + " <#3670f8>(đồ họa)</#3670f8>" + (cmd != null ? " <dark_gray>(/" + cmd + ")</dark_gray>" : ""));
                 }
-                say(sender, "<white>" + engine.ids().size() + "</white> dialogs:");
+                say(sender, "<white>" + engine.ids().size() + "</white> Dialog:");
                 byNamespace.forEach((ns, names) -> Platform.send(sender, Text.MM.deserialize(
                         "<#3670f8>" + ns + "</#3670f8><dark_gray>:</dark_gray> <gray>" + String.join("<dark_gray>,</dark_gray> ", names))));
             }
@@ -131,22 +131,22 @@ public final class AdminCommand implements TabExecutor {
                     } else {
                         Player p = Bukkit.getPlayerExact(args[i]);
                         if (p == null) {
-                            say(sender, "<red>" + Text.MM.escapeTags(args[i]) + " is not online.");
+                            say(sender, "<red>" + Text.MM.escapeTags(args[i]) + " không online.");
                             return true;
                         }
                         target = p;
                     }
                 }
                 if (target == null) {
-                    say(sender, "Say which player: /de open " + id + " <player>");
+                    say(sender, "Hãy nhập tên người chơi: /de open " + id + " <player>");
                     return true;
                 }
                 if (target != sender && !sender.hasPermission(OPEN_OTHERS)) {
-                    say(sender, "<red>You need " + OPEN_OTHERS + " to open a dialog on somebody else.");
+                    say(sender, "<red>Bạn cần quyền " + OPEN_OTHERS + " để mở Dialog cho người khác.");
                     return true;
                 }
                 if (engine.def(id) == null && !engine.drawn.has(id)) {
-                    say(sender, "<red>There is no dialog called " + Text.MM.escapeTags(id) + ". <gray>/de list");
+                    say(sender, "<red>Không tìm thấy Dialog " + Text.MM.escapeTags(id) + ". <gray>/de list");
                     return true;
                 }
                 Player to = target;
@@ -154,12 +154,12 @@ public final class AdminCommand implements TabExecutor {
                 // (or another player's) is not.
                 Tasks.now(engine.plugin(), to, () -> {
                     if (engine.drawn.has(id)) {
-                        if (!engine.drawn.open(to, id, values, values.keySet())) say(sender, "<red>It did not open; the console says why.");
+                        if (!engine.drawn.open(to, id, values, values.keySet())) say(sender, "<red>Không thể mở Dialog; xem console để biết nguyên nhân.");
                         return;
                     }
                     // Typed by staff, but still typed: escape it where it is printed.
                     Session s = new Session(to.getUniqueId(), id, values, new HashSet<>(values.keySet()), null);
-                    if (!engine.show(to, s, false)) say(sender, "<red>It did not open (an event cancelled it, or it is broken).");
+                    if (!engine.show(to, s, false)) say(sender, "<red>Không thể mở Dialog (bị hủy hoặc có lỗi).");
                 });
             }
             case "info" -> {
@@ -169,7 +169,7 @@ public final class AdminCommand implements TabExecutor {
                 }
                 DialogDef d = engine.def(args[1].toLowerCase(Locale.ROOT));
                 if (d == null) {
-                    say(sender, "<red>No such dialog.");
+                    say(sender, "<red>Không tìm thấy Dialog.");
                     return true;
                 }
                 say(sender, "<white>" + d.id() + "</white> from <white>" + Text.MM.escapeTags(d.source()) + "</white>");
@@ -189,7 +189,7 @@ public final class AdminCommand implements TabExecutor {
                         default -> "/de " + s;
                     } + "</white>");
                 }
-                if (usable.isEmpty()) say(sender, "<red>You don't have permission to use Dialog Engine's commands.");
+                if (usable.isEmpty()) say(sender, "<red>Bạn không có quyền sử dụng lệnh Dialog Engine.");
                 else say(sender, String.join(" <dark_gray>·</dark_gray> ", usable));
             }
         }
